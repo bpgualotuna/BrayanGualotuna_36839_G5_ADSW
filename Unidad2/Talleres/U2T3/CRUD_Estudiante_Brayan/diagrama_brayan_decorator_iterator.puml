@@ -1,0 +1,41 @@
+@startuml
+title CRUD Estudiantes - Patrones Decorator e Iterator (Brayan Gualotuna)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+class MenuConsola <<Presentacion>>
+class RepositorioEstudiante <<Datos>>
+class Estudiante <<Modelo>> {
+  - id: String
+  - apellidos: String
+  - nombres: String
+  - email: String
+  - notaP1: double
+  - notaP2: double
+  - notaP3: double
+  + getPromedio(): double
+  + getResultado(): String
+}
+
+interface ServicioCrudEstudiante <<Component>>
+class CrudEstudianteBase <<ConcreteComponent>>
+abstract class DecoradorCrudEstudiante <<Decorator>>
+class ValidacionCrudDecorator <<ConcreteDecorator>>
+class AuditoriaCrudDecorator <<ConcreteDecorator>>
+
+interface IteradorEstudiantes <<Iterator>>
+class IteradorListaEstudiantes <<ConcreteIterator>>
+class ColeccionEstudiantes <<Aggregate>>
+
+MenuConsola --> ServicioCrudEstudiante
+MenuConsola ..> ColeccionEstudiantes
+CrudEstudianteBase ..|> ServicioCrudEstudiante
+DecoradorCrudEstudiante ..|> ServicioCrudEstudiante
+DecoradorCrudEstudiante o--> ServicioCrudEstudiante
+ValidacionCrudDecorator --|> DecoradorCrudEstudiante
+AuditoriaCrudDecorator --|> DecoradorCrudEstudiante
+CrudEstudianteBase --> RepositorioEstudiante
+RepositorioEstudiante o--> Estudiante
+ColeccionEstudiantes ..> IteradorListaEstudiantes
+IteradorListaEstudiantes ..|> IteradorEstudiantes
+@enduml

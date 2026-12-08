@@ -1,0 +1,43 @@
+@startuml
+title CRUD Estudiantes - Patrones Composite y Mediator (Steven Allauca)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+class MenuConsola <<Presentacion>>
+class RepositorioEstudiante <<Datos>>
+class Estudiante <<Modelo>> {
+  - id: String
+  - apellidos: String
+  - nombres: String
+  - email: String
+  - notaP1: double
+  - notaP2: double
+  - notaP3: double
+  + getPromedio(): double
+  + getResultado(): String
+}
+
+interface ComponenteEvaluacion <<Component>> {
+  + obtenerPromedio(): double
+  + mostrarDetalle(sangria: String): void
+}
+class NotaParcial <<Leaf>>
+class GrupoEvaluacionComposite <<Composite>>
+
+interface MediadorAcademico <<Mediator>>
+class MediadorAcademicoConcreto <<ConcreteMediator>>
+class ModuloRegistro <<Colleague>>
+class ModuloAlertas <<Colleague>>
+
+MenuConsola --> ModuloRegistro
+MenuConsola ..> GrupoEvaluacionComposite
+ModuloRegistro --> RepositorioEstudiante
+RepositorioEstudiante o--> Estudiante
+NotaParcial ..|> ComponenteEvaluacion
+GrupoEvaluacionComposite ..|> ComponenteEvaluacion
+GrupoEvaluacionComposite o--> ComponenteEvaluacion
+ModuloRegistro --> MediadorAcademico
+MediadorAcademicoConcreto ..|> MediadorAcademico
+MediadorAcademicoConcreto --> ModuloRegistro
+MediadorAcademicoConcreto --> ModuloAlertas
+@enduml

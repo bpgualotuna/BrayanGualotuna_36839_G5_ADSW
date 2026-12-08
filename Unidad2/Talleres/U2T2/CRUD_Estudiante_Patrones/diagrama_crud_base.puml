@@ -1,0 +1,59 @@
+@startuml
+title Arquitectura BCE / Tres Capas - CRUD Estudiante Base
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam packageStyle rectangle
+
+package "Capa Presentación (Boundary)" #E3F2FD {
+  class "CRUDEstudiantesGUI" <<Boundary>> {
+    - control: ControlEstudiante
+    + main(args: String[]): void
+  }
+
+  class "PruebaPatronesComportamentales" <<Boundary>> {
+    + main(args: String[]): void
+  }
+}
+
+package "Capa Lógica de Negocio (Control)" #E8F5E9 {
+  class "ControlEstudiante" <<Control>> {
+    - repositorio: RepositorioEstudiante
+    + agregarEstudiante(id: String, nombre: String, edad: int): String
+    + actualizarEstudiante(id: String, nuevoNombre: String, nuevaEdad: int): String
+    + eliminarEstudiante(id: String): String
+    + listarTodos(): List<Estudiante>
+  }
+}
+
+package "Capa Datos (Persistencia)" #FCE4EC {
+  class "RepositorioEstudiante" <<Repository>> {
+    - estudiantes: List<Estudiante>
+    + existeId(id: String): boolean
+    + guardar(estudiante: Estudiante): void
+    + buscarPorId(id: String): Estudiante
+    + actualizar(estudiante: Estudiante): void
+    + eliminar(id: String): void
+    + listarTodos(): List<Estudiante>
+  }
+}
+
+package "Capa Modelo (Entity)" #E0F2F1 {
+  class "Estudiante" <<Entity>> {
+    - id: String
+    - nombre: String
+    - edad: int
+    + getId(): String
+    + getNombre(): String
+    + getEdad(): int
+    + setNombre(nombre: String): void
+    + setEdad(edad: int): void
+  }
+}
+
+CRUDEstudiantesGUI --> ControlEstudiante : solicita operaciones
+PruebaPatronesComportamentales --> ControlEstudiante : ejecuta pruebas
+ControlEstudiante --> RepositorioEstudiante : coordina persistencia
+ControlEstudiante ..> Estudiante : crea / valida
+RepositorioEstudiante o--> "0..*" Estudiante : almacena
+@enduml

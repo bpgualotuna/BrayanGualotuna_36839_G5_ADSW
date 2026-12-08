@@ -1,0 +1,3 @@
+L001|Brayan Gualotuna (Lider)|23
+L003|Steven Allauca|17
+L002|David Rodriguez|21

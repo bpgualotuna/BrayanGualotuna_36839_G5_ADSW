@@ -1,0 +1,37 @@
+@startuml
+title CRUD Estudiantes - Patrones Facade y State (David Rodriguez)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+class MenuConsola <<Presentacion>>
+class FachadaGestionAcademica <<Facade>>
+class RepositorioEstudiante <<Datos>>
+class Estudiante <<Context>> {
+  - id: String
+  - apellidos: String
+  - nombres: String
+  - email: String
+  - notaP1: double
+  - notaP2: double
+  - notaP3: double
+  - estado: EstadoAcademico
+  + getPromedio(): double
+  + actualizarEstado(): void
+  + getResultado(): String
+}
+
+interface EstadoAcademico <<State>> {
+  + getNombreEstado(): String
+  + mostrarMensaje(e: Estudiante): String
+}
+class EstadoAprobado <<ConcreteState>>
+class EstadoReprobado <<ConcreteState>>
+
+MenuConsola --> FachadaGestionAcademica : interfaz simple
+FachadaGestionAcademica --> RepositorioEstudiante
+FachadaGestionAcademica ..> Estudiante
+RepositorioEstudiante o--> Estudiante
+Estudiante o--> EstadoAcademico
+EstadoAprobado ..|> EstadoAcademico
+EstadoReprobado ..|> EstadoAcademico
+@enduml

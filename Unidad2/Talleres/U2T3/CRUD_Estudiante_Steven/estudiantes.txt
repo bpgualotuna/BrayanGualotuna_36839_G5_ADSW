@@ -1,0 +1,3 @@
+L007451|Allauca|Steven|Stevenalla@gmail.com|18.0|17.0|16.0
+L002255|Solis|Mario|MarioS@gmail.com|10.0|10.0|8.0
+L007844|Quiroz|Ricardo|RiucardoQ@gmail.com|5.0|13.0|14.0
