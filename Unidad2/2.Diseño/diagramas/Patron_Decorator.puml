@@ -1,0 +1,87 @@
+@startuml Patron_Decorator
+title Patrón Decorator - Generación de Reportes Ejecutivos en SGC-CMG (RF-26, RF-27 / CU-08)
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+package "Jerarquía del Patrón Decorator (CU-08)" {
+  interface IReporte <<Component>> {
+    + construirContenido(): String
+    + exportar(): byte[]
+  }
+
+  class ReporteEjecutivo <<ConcreteComponent>> {
+    - idReporte: int
+    - tipo: String
+    - fechaGeneracion: DateTime
+    + generarResumenFinanciero(): String
+    + generarResumenDeportivo(): String
+    + exportarPDF(): byte[]
+    + construirContenido(): String
+    + exportar(): byte[]
+  }
+
+  abstract class DecoradorReporte <<Decorator>> {
+    # reporteEnvuelto: IReporte
+    + DecoradorReporte(reporte: IReporte)
+    + construirContenido(): String
+    + exportar(): byte[]
+  }
+
+  class DecoradorSeccionDeportiva <<ConcreteDecorator>> {
+    - incluirGoleadores: boolean
+    - incluirInhabilitados: boolean
+    + construirContenido(): String
+  }
+
+  class DecoradorSeccionContable <<ConcreteDecorator>> {
+    - incluirMultas: boolean
+    + construirContenido(): String
+  }
+
+  class DecoradorFormatoExportacion <<ConcreteDecorator>> {
+    - formato: String
+    + exportar(): byte[]
+  }
+}
+
+package "Entidades del Dominio Consultadas (DiagramaClases_SGC_CMG)" {
+  class Campeonato {
+    - idCampeonato: int
+    - nombre: String
+    - estado: String
+  }
+
+  class TablaPosiciones {
+    - puntos: int
+    - golesFavor: int
+    - golDiferencia: int
+  }
+
+  class Pago {
+    - idPago: int
+    - concepto: String
+    - monto: decimal
+    - estado: String
+  }
+
+  class Sancion {
+    - idSancion: int
+    - multaAsociada: decimal
+    - estado: String
+  }
+}
+
+IReporte <|.. ReporteEjecutivo
+IReporte <|.. DecoradorReporte
+DecoradorReporte o--> "1" IReporte : envuelve >
+
+DecoradorReporte <|-- DecoradorSeccionDeportiva
+DecoradorReporte <|-- DecoradorSeccionContable
+DecoradorReporte <|-- DecoradorFormatoExportacion
+
+Campeonato "1" -- "0..*" ReporteEjecutivo : genera >
+DecoradorSeccionDeportiva ..> TablaPosiciones : consulta (RF-26) >
+DecoradorSeccionDeportiva ..> Sancion : consulta inhabilitados >
+DecoradorSeccionContable ..> Pago : consulta balances (RF-27) >
+DecoradorSeccionContable ..> Sancion : consulta multas >
+@enduml

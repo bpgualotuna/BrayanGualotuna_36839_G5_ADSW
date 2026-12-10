@@ -1,0 +1,95 @@
+@startuml Patron_Strategy
+title Patrón Strategy - Generación de Fixture en SGC-CMG (RF-10 / CU-03)
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+package "Contexto y Entidades del Dominio (DiagramaClases_SGC_CMG)" {
+  class Campeonato {
+    - idCampeonato: int
+    - nombre: String
+    - fechaInicio: Date
+    - fechaFin: Date
+    - cupoMaximoEquipos: int
+    - costoInscripcion: decimal
+    - estado: String
+    + crearCampeonato(): void
+    + validarFechas(): boolean
+    + cerrarCampeonato(): void
+  }
+
+  class Categoria {
+    - idCategoria: int
+    - nombre: String
+    - edadMinima: int
+    - edadMaxima: int
+    - cupoEquipos: int
+    + validarCupo(): boolean
+  }
+
+  class Jornada <<Context>> {
+    - idJornada: int
+    - numeroJornada: int
+    - fechaInicio: Date
+    - fechaFin: Date
+    - estrategia: EstrategiaFixture
+    + setEstrategia(estrategia: EstrategiaFixture): void
+    + generarFixture(equipos: List<Equipo>): List<Partido>
+  }
+
+  class Equipo {
+    - idEquipo: int
+    - nombre: String
+    - colorUniforme: String
+    - escudoUrl: String
+    - estadoAdmision: String
+  }
+
+  class Partido {
+    - idPartido: int
+    - fechaHora: DateTime
+    - golesLocal: int
+    - golesVisitante: int
+    - estado: String
+    + programar(cancha: Cancha, fechaHora: DateTime): void
+    + finalizar(): void
+  }
+}
+
+package "Familia de Algoritmos de Fixture (Patrón Strategy)" {
+  interface EstrategiaFixture <<Strategy>> {
+    + generarFixture(equipos: List<Equipo>, jornada: Jornada): List<Partido>
+    + obtenerCriteriosDesempate(): List<String>
+  }
+
+  class EstrategiaRoundRobin <<ConcreteStrategy>> {
+    - maxEquiposPermitidos: int = 32
+    + generarFixture(equipos: List<Equipo>, jornada: Jornada): List<Partido>
+    + obtenerCriteriosDesempate(): List<String>
+    - rotarEquipos(equipos: List<Equipo>): void
+  }
+
+  class EstrategiaEliminacionDirecta <<ConcreteStrategy>> {
+    + generarFixture(equipos: List<Equipo>, jornada: Jornada): List<Partido>
+    + obtenerCriteriosDesempate(): List<String>
+  }
+
+  class EstrategiaGruposPlayoffs <<ConcreteStrategy>> {
+    - cantidadGrupos: int
+    + generarFixture(equipos: List<Equipo>, jornada: Jornada): List<Partido>
+    + obtenerCriteriosDesempate(): List<String>
+  }
+}
+
+Campeonato "1" *-- "1..*" Categoria : contiene >
+Campeonato "1" *-- "1..*" Jornada : programa >
+Categoria "1" -- "0..*" Equipo : agrupa >
+Jornada "1" *-- "1..*" Partido : incluye >
+Jornada o--> "1" EstrategiaFixture : delega >
+
+EstrategiaFixture <|.. EstrategiaRoundRobin
+EstrategiaFixture <|.. EstrategiaEliminacionDirecta
+EstrategiaFixture <|.. EstrategiaGruposPlayoffs
+
+EstrategiaFixture ..> Equipo : lee >
+EstrategiaFixture ..> Partido : crea >
+@enduml

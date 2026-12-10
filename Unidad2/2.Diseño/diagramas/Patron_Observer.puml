@@ -1,0 +1,123 @@
+@startuml Patron_Observer
+title Patrón Observer - Cierre de Acta de Partido en SGC-CMG (RF-17, RF-11, RF-18 / CU-06, CU-04, CU-07)
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+package "Sujeto y Entidades del Encuentro (DiagramaClases_SGC_CMG)" {
+  interface SujetoActa <<Subject>> {
+    + suscribir(obs: ObservadorCierreActa): void
+    + desuscribir(obs: ObservadorCierreActa): void
+    + notificarCierre(): void
+  }
+
+  class ActaPartido <<ConcreteSubject>> {
+    - idActa: int
+    - fechaCierre: DateTime
+    - observaciones: String
+    - cerrada: boolean
+    - observadores: List<ObservadorCierreActa>
+    + registrarEvento(evento: EventoPartido): void
+    + cerrarActa(): void
+    + suscribir(obs: ObservadorCierreActa): void
+    + desuscribir(obs: ObservadorCierreActa): void
+    + notificarCierre(): void
+  }
+
+  class Partido {
+    - idPartido: int
+    - fechaHora: DateTime
+    - golesLocal: int
+    - golesVisitante: int
+    - estado: String
+    + finalizar(): void
+  }
+
+  class EventoPartido {
+    - idEvento: int
+    - minuto: int
+    - tipo: String
+    - descripcion: String
+  }
+}
+
+package "Observadores Reactivos al Cierre (Patrón Observer)" {
+  interface ObservadorCierreActa <<Observer>> {
+    + alCerrarActa(acta: ActaPartido): void
+  }
+
+  class TablaPosiciones <<ConcreteObserver>> {
+    - idRegistro: int
+    - partidosJugados: int
+    - ganados: int
+    - empatados: int
+    - perdidos: int
+    - golesFavor: int
+    - golesContra: int
+    - golDiferencia: int
+    - puntos: int
+    - puntosFairPlay: int
+    + alCerrarActa(acta: ActaPartido): void
+    + actualizarDesdeActa(acta: ActaPartido): void
+    + calcularPuntos(): int
+  }
+
+  class Sancion <<ConcreteObserver>> {
+    - idSancion: int
+    - motivo: String
+    - partidosSuspension: int
+    - multaAsociada: decimal
+    - estado: String
+    + alCerrarActa(acta: ActaPartido): void
+    + aplicarSancion(): void
+    + cumplirPartido(): void
+  }
+
+  class CredencialQR {
+    - idCredencial: int
+    - hashCriptografico: String
+    - fechaEmision: DateTime
+    - vigente: boolean
+    + validarQR(hash: String): boolean
+  }
+
+  class Pago <<ConcreteObserver>> {
+    - idPago: int
+    - concepto: String
+    - monto: decimal
+    - fechaPago: DateTime
+    - estado: String
+    + alCerrarActa(acta: ActaPartido): void
+    + registrarPago(): void
+  }
+
+  class Arbitro {
+    - idArbitro: int
+    - nombre: String
+    - tarifaPorPartido: decimal
+    + calcularHonorarios(): decimal
+  }
+
+  class Auditoria <<ConcreteObserver>> {
+    - idAuditoria: int
+    - accion: String
+    - entidad: String
+    - fechaHora: DateTime
+    - detalle: String
+    + alCerrarActa(acta: ActaPartido): void
+    + registrarEvento(usuario: Usuario, accion: String): void
+  }
+}
+
+SujetoActa <|.. ActaPartido
+ActaPartido o--> "0..*" ObservadorCierreActa : notifica >
+Partido "1" *-- "0..1" ActaPartido : genera >
+ActaPartido "1" *-- "0..*" EventoPartido : registra >
+
+ObservadorCierreActa <|.. TablaPosiciones
+ObservadorCierreActa <|.. Sancion
+ObservadorCierreActa <|.. Pago
+ObservadorCierreActa <|.. Auditoria
+
+Sancion ..> CredencialQR : bloquea >
+Pago ..> Arbitro : liquida ($15) >
+@enduml
