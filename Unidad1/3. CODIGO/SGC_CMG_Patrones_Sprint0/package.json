@@ -1,0 +1,9 @@
+{
+  "name": "sgc-cmg-patrones-sprint0",
+  "version": "1.0.0",
+  "description": "Implementacion backend en JavaScript de los patrones Strategy, Observer y Decorator para SGC-CMG (Sprint 0)",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js"
+  }
+}
